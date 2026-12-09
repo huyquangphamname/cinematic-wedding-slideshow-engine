@@ -1,0 +1,43 @@
+# Private media & exported deliverables (NEVER commit)
+photos/
+music/
+results/
+_excluded_music/
+00. Hero_image/
+01. Fam_Fen/
+02. Featuring/
+03. All_images/
+Album/
+*.jpg
+*.JPG
+*.jpeg
+*.JPEG
+*.png
+*.PNG
+*.webp
+*.heic
+*.HEIC
+*.mp3
+*.MP3
+*.wav
+*.WAV
+*.m4a
+*.aac
+*.flac
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.m4v
+*.part
+
+# Local generated manifests containing private file paths
+local_manifest.json
+local_manifest.js
+
+# OS & Python artifacts
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+node_modules/
