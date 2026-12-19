@@ -18,6 +18,8 @@ A **100% browser-native, local-first multimedia composition and video rendering 
 | **Procedural WebAudio SFX & Chapter Music** | Eliminates dead air and royalty headaches while synchronizing audio cues to transitions and storyline chapters. | 48 kHz stereo `OfflineAudioContext` procedural SFX (Whoosh, Camera Shutter, Harmonic Chimes, Room Tone) + deterministic `chapterSongQueue`. |
 | **Multi-Reload Session Cache & Per-Chapter Shuffle** | Preserves editorial curation choices, music sequence, and chapter-level photo shuffles across reloads. | `localStorage` cache (`wedding_app_cache_v1`) persisting UI controls, `musicSeed`, `chapterCursorOverride`, and per-chapter `chapterSeeds`. |
 | **LED Venue Hardware Compatibility** | Supports legacy banquet-hall LED walls (`720p` / `1080p` H.264 High@L4.1) without slow zoom-in macroblocking blur. | Cubic Hermite smoothstep Ken Burns (`1.5%–3.5%`), Lanczos + `unsharp` + `libx264` CRF 16 `-g 30` post-pipeline. |
+| **3×2 Social Mosaic & Continuous Carousels** | Turns chapter photography into pixel-exact 3×2 Instagram profile mosaics + 10-slide `9720×1350` unbroken swipe-left galleries with 100% uncropped true `sRGB` colors (`ctx.filter = 'none'`). | `build_chapter_carousels.js`, `instagram_mosaic_scheduler.js`, `publish_mosaic_slot.js`, `verify_ig_token.js`. |
+| **Zero-Laptop Cloud Auto-Publisher & Security Audit** | Schedules multi-slot Meta Graph API publishing from Google Cloud with least-privilege OAuth (`MailApp` send-only + `urlFetchWhitelist`), Private-profile safe fallback, and a 13-check audit suite. | `google_apps_script_mosaic_publisher.gs`, `appsscript.json`, `security_audit_mosaic.js`. |
 
 ---
 
@@ -31,6 +33,8 @@ This project is documented end-to-end as a real-world personal product engineeri
 4. **[Activity Diagrams (UML / Mermaid)](docs/04-Activity-Diagrams.md)** — End-to-end workflow diagrams for ingestion, smart layout synthesis, 5-stage grading, WebCodecs fragmented streaming export, and session caching / manual chapter shuffle.
 5. **[Production Verification Runbook](cinematic-slideshow-runbook.md)** — Actionable pre-export verification checklist.
 6. **[Technical Architecture Deep Dive](NOTEBOOKLM_DEEP_DIVE.md)** — Detailed mathematical and systems breakdown.
+7. **[Social Mosaic & Cloud Auto-Publishing Architecture](docs/05-Social-Mosaic-Cloud-Publishing-Architecture.md)** — Phase 2 Instagram 3×2 mosaic math, true-color `sRGB` continuous panoramas, Meta API lessons learned, and least-privilege Apps Script security hardening.
+8. **[Future Research: Multi-Platform Agent Swarm Campaign Blueprint](docs/06-Multi-Platform-Agent-Swarm-Campaign-Blueprint.md)** — Generalized multi-account, multi-platform (**Threads + Facebook Pages/Reels + Meta Marketing API & CAPI**) scripted campaign & cost-optimization agent swarm architecture (flagship EdTech case study: **IELTS With Danielle EMS/LMS**).
 
 ---
 
@@ -44,6 +48,16 @@ This project is documented end-to-end as a real-world personal product engineeri
 ├── generate_local_data.py                        # 48px luminance telemetry, OpenCV face/smile tagging & manifest builder
 ├── enrich_storyline_albums.py                    # Multi-chapter photo ingestion & classification pipeline
 ├── auto_export_to_drive.js                       # Headless Chrome CDP + local binary chunk receiver for unattended MP4 export
+├── build_chapter_carousels.js                    # 3x2 Mosaic Cover + 9720x1350 Continuous Swipe-Left true-color carousel builder
+├── instagram_mosaic_scheduler.js                 # Multi-slot reverse-grid campaign planner & .ics calendar generator
+├── publish_mosaic_slot.js                        # Meta Graph API CAROUSEL/REELS publisher with Private-profile safe fallback
+├── verify_ig_token.js                            # Token, scope, quota, profile grid & 60/60 remote media readiness audit
+├── google_apps_script_mosaic_publisher.gs        # Zero-laptop Google Cloud trigger runner (send-only MailApp + safety retries)
+├── appsscript.json                               # Least-privilege Apps Script manifest (script.send_mail + urlFetchWhitelist)
+├── security_audit_mosaic.js                      # 13-check secret, OAuth scope, domain allowlist & live Meta integrity audit
+├── social_pipeline.js                            # Multi-channel social export orchestrator
+├── social_publishers.js                          # Modular social API client helpers
+├── .env.social.example                           # Credential template (never commit real .env.social)
 ├── cinematic-slideshow-runbook.md                # Pre-export production runbook
 ├── NOTEBOOKLM_DEEP_DIVE.md                       # Architecture reference
 ├── rules/
@@ -52,7 +66,9 @@ This project is documented end-to-end as a real-world personal product engineeri
     ├── 01-BRD-Business-Requirements-Document.md
     ├── 02-Customer-Requirement-Elicitation.md
     ├── 03-FRS-Functional-Requirements-Specification.md
-    └── 04-Activity-Diagrams.md
+    ├── 04-Activity-Diagrams.md
+    ├── 05-Social-Mosaic-Cloud-Publishing-Architecture.md
+    └── 06-Multi-Platform-Agent-Swarm-Campaign-Blueprint.md
 ```
 
 ---

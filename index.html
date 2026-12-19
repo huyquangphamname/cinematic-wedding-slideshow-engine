@@ -116,6 +116,24 @@
   .lut-links a:hover{background:var(--soft);text-decoration:underline}
   #stageWrap:fullscreen,#stageWrap:-webkit-full-screen{padding:0;border-radius:0;max-width:none;width:100vw;height:100vh;background:#000}
   #stageWrap:fullscreen canvas,#stageWrap:-webkit-full-screen canvas{max-width:100vw;max-height:100vh;width:100%!important;height:100%!important;object-fit:contain}
+  .social-format-bar{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px}
+  .fmt-btn{font-size:11.5px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-align:left;line-height:1.25;transition:all .15s}
+  .fmt-btn:hover{background:var(--soft);border-color:#c69c72}
+  .fmt-btn.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+  .fmt-btn small{display:block;font-size:10px;opacity:.8;font-weight:400}
+  .carousel-modal{position:fixed;inset:0;z-index:999;background:rgba(16,13,11,.88);backdrop-filter:blur(6px);display:none;flex-direction:column;padding:18px 22px;gap:12px}
+  .carousel-modal.open{display:flex}
+  .carousel-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#faf8f4}
+  .carousel-modal-head h3{margin:0;font-size:15px;font-weight:600}
+  .carousel-modal-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .carousel-strip-wrap{flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;background:#1a1714;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:16px;display:flex;align-items:center;scroll-behavior:smooth}
+  .carousel-stage-inner{position:relative;height:100%;display:inline-flex;align-items:center}
+  .carousel-stage-inner canvas{height:100%;max-height:72vh;width:auto;max-width:none;border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,.55)}
+  .carousel-seams{position:absolute;inset:0;pointer-events:none;display:flex}
+  .carousel-seam-cell{flex:1;border-right:2px dashed rgba(255,215,120,.72);position:relative;box-sizing:border-box}
+  .carousel-seam-cell:last-child{border-right:none}
+  .carousel-seam-tag{position:absolute;top:8px;left:8px;background:rgba(16,13,11,.76);color:#f7e7c4;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;border:1px solid rgba(255,215,120,.35)}
+  .carousel-modal-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#d6cdc0;font-size:12px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -157,6 +175,12 @@
   <section>
     <h2>2. Kích thước &amp; Khung điện ảnh</h2>
     <label>Tỉ lệ</label>
+    <div class="social-format-bar" id="socialFormatBar">
+      <button type="button" class="fmt-btn active" data-social-fmt="1920x1080" data-lb="1" data-sz="0" data-edur="full">🎬 16:9 Sảnh Tiệc<small>1920×1080 · Letterbox</small></button>
+      <button type="button" class="fmt-btn" data-social-fmt="1080x1920" data-lb="0" data-sz="1" data-edur="reel30">📱 9:16 Reel / TikTok<small>1080×1920 · Dọc full màn</small></button>
+      <button type="button" class="fmt-btn" data-social-fmt="1080x1350" data-lb="0" data-sz="0" data-edur="reel30">📸 4:5 Instagram Feed<small>1080×1350 · Editorial</small></button>
+      <button type="button" class="fmt-btn" data-social-fmt="1080x1080" data-lb="0" data-sz="0" data-edur="x140">🐦 1:1 X / Square<small>1080×1080 · Multi-feed</small></button>
+    </div>
     <select id="preset">
       <option value="1920x1080">Ngang 16:9 Full HD (1920 × 1080)</option>
       <option value="3840x2160">Ngang 4K Sảnh Tiệc (3840 × 2160)</option>
@@ -177,6 +201,7 @@
     </select>
     <div class="check"><input type="checkbox" id="editorialSpread" checked><label for="editorialSpread" style="margin:0;color:var(--ink);font-weight:600">Khung Photobook Spread chống cắt mặt &amp; chi tiết</label></div>
     <div class="check"><input type="checkbox" id="letterbox235" checked><label for="letterbox235" style="margin:0;color:var(--ink)">Cinematic Letterbox 2.35:1 (barH = 9.2%, không đè ảnh)</label></div>
+    <div class="check"><input type="checkbox" id="safeZoneOverlay"><label for="safeZoneOverlay" style="margin:0;color:var(--ink)">Hiện khung Safe-Zone Reels / TikTok (chỉ xem trước, không xuất)</label></div>
     <div class="check"><input type="checkbox" id="bwMoment"><label for="bwMoment" style="margin:0;color:var(--ink)">Xen kẽ B&amp;W cảm xúc cho ảnh Hero tĩnh lặng</label></div>
     <label>Độ nét ảnh</label>
     <select id="sharp">
@@ -316,6 +341,10 @@
     <h2>6. Trình chiếu &amp; Xuất MP4 trực tiếp xuống ổ cứng</h2>
     <label>Thời lượng xuất</label>
     <select id="exportDuration">
+      <option value="reel15">Social Hook — 15 giây (Reels / TikTok / Shorts)</option>
+      <option value="reel30">Social Reel — 30 giây (IG Reels / TikTok chuẩn)</option>
+      <option value="reel60">Social Story — 60 giây (Reels / Shorts / X)</option>
+      <option value="x140">X (Twitter) Cap — 140 giây (2p20s chuẩn X)</option>
       <option value="demo30">Xuất Demo Nhanh (30 giây · Kiểm tra tức thì)</option>
       <option value="demo180">Xuất Demo 1 Chương (3 phút · Test nhạc &amp; hiệu ứng)</option>
       <option value="full" selected>Trọn bộ 2 tiếng (120 phút · Chuẩn tiệc cưới sảnh tiệc)</option>
@@ -328,6 +357,58 @@
     </select>
     <button class="primary" id="exportBtn" style="width:100%;margin-top:10px" disabled>Bắt đầu Xuất Video MP4</button>
     <p class="hint" id="formatHint"></p>
+  </section>
+
+  <section id="weddingLensSection">
+    <h2>7. Wedding Lens · Carousel Lướt Trái (IG · TikTok · X)</h2>
+    <p class="hint" style="margin-top:0;margin-bottom:8px">Tạo bài đăng <b>Continuous Swipe-Left</b> nối liền mạch xuyên ranh giới ảnh cho Instagram, TikTok Photo Mode &amp; X.</p>
+    <div class="row">
+      <div>
+        <label>Tỉ lệ bài đăng</label>
+        <select id="carouselRatio">
+          <option value="4:5" selected>4:5 IG / X (1080×1350)</option>
+          <option value="9:16">9:16 TikTok Photo (1080×1920)</option>
+        </select>
+      </div>
+      <div>
+        <label>Số tấm lướt trái</label>
+        <input type="number" id="carouselCount" value="6" min="4" max="10" step="1">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Nguồn ảnh Chương</label>
+        <select id="carouselChapter">
+          <option value="all" selected>Tất cả Chương (Cân bằng)</option>
+          <option value="0">Chương 1 (Album Mở màn)</option>
+          <option value="1">Chương 2 (Pre-wedding)</option>
+          <option value="2">Chương 3 (Gia Đình)</option>
+          <option value="3">Chương 4 (Lễ Hôn Phối)</option>
+          <option value="4">Chương 5 (Tình Yêu Song Hành)</option>
+          <option value="5">Chương 6 (Trăm Năm Hạnh Phúc)</option>
+        </select>
+      </div>
+      <div>
+        <label>Phong cách nền</label>
+        <select id="carouselTheme">
+          <option value="warmPaper" selected>Warm Editorial Paper</option>
+          <option value="obsidian">Obsidian Cinema Film</option>
+          <option value="opticalBlur">Optical Blurred Panorama</option>
+        </select>
+      </div>
+    </div>
+    <label>Watermark tài khoản (Wedding Lens)</label>
+    <input type="text" id="carouselBrand" value="@weddinglens" placeholder="@weddinglens">
+    <div class="check"><input type="checkbox" id="carouselCrossSeam" checked><label for="carouselCrossSeam" style="margin:0;color:var(--ink)">Ảnh nối xuyên khe lướt trái (Seamless Cross-Seam)</label></div>
+    <div class="row" style="margin-top:8px">
+      <button type="button" id="openCarouselBtn" class="primary" style="width:100%">👁️ Mở Swipe Studio</button>
+      <button type="button" id="shuffleCarouselBtn" style="width:100%">🎲 Đổi bộ ảnh</button>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button type="button" id="exportCarouselImgsBtn" style="width:100%">📤 Xuất bộ ảnh JPG</button>
+      <button type="button" id="exportCarouselMp4Btn" style="width:100%">🎬 Video Lướt Trái MP4</button>
+    </div>
+    <p class="hint" id="carouselStatus">Sẵn sàng tạo bộ ảnh lướt trái liên tục từ thư viện ảnh đã nạp.</p>
   </section>
 </aside>
 
@@ -345,6 +426,34 @@
   <div class="status" id="status"></div>
 </div>
 </main>
+
+<div class="carousel-modal" id="carouselModal" aria-hidden="true">
+  <div class="carousel-modal-head">
+    <div>
+      <h3>Wedding Lens · Continuous Swipe-Left Studio</h3>
+      <span id="carouselModalMeta" style="font-size:11.5px;color:#cfc5b8">Cuộn ngang để xem hiệu ứng lướt trái liền mạch giữa các tấm ảnh</span>
+    </div>
+    <div class="carousel-modal-actions">
+      <label style="margin:0;color:#e8dfd2;font-size:12px;display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+        <input type="checkbox" id="carouselShowSeams" checked style="width:auto;accent-color:var(--accent)"> Hiện ranh giới cắt Slide
+      </label>
+      <button type="button" id="modalShuffleCarouselBtn">🎲 Đổi bộ ảnh</button>
+      <button type="button" id="modalExportCarouselImgsBtn" class="primary">📤 Xuất từng tấm JPG</button>
+      <button type="button" id="modalExportCarouselMp4Btn">🎬 Xuất Video Lướt Trái MP4</button>
+      <button type="button" id="closeCarouselModalBtn">✕ Đóng</button>
+    </div>
+  </div>
+  <div class="carousel-strip-wrap" id="carouselStripWrap">
+    <div class="carousel-stage-inner">
+      <canvas id="carouselPreviewCv"></canvas>
+      <div class="carousel-seams" id="carouselSeams"></div>
+    </div>
+  </div>
+  <div class="carousel-modal-foot">
+    <span id="carouselModalStatus">Sẵn sàng xuất cho Instagram (4:5), TikTok Photo Mode (9:16) và X.</span>
+    <span>Mẹo: Kéo thanh cuộn ngang hoặc dùng trackpad lướt trái để kiểm tra điểm nối ảnh.</span>
+  </div>
+</div>
 
 <script src="./local_manifest.js?v=full31_v9"></script>
 <script>
@@ -2300,13 +2409,14 @@ const state = {
   forceUntainted: false,
   customLut: null,
   seed: 7,
-  chapterSeeds: {}
+  chapterSeeds: {},
+  carouselSeed: 101
 };
 window.state = state;
 
 const APP_CACHE_KEY = 'wedding_app_cache_v1';
-const CACHE_VAL_IDS = ['preset','w','h','fit','sharp','dur','trans','title','subtitle','titleDur','transType','musicStart','musicVol','fade','sfxMode','sfxVol','exportDuration','quality','toneBright','gateFolderBoost','scurveStrength','orangeTealAmt','analogGrainAmt'];
-const CACHE_CHK_IDS = ['kenburns','editorialSpread','letterbox235','bwMoment','loop90Min'];
+const CACHE_VAL_IDS = ['preset','w','h','fit','sharp','dur','trans','title','subtitle','titleDur','transType','musicStart','musicVol','fade','sfxMode','sfxVol','exportDuration','quality','toneBright','gateFolderBoost','scurveStrength','orangeTealAmt','analogGrainAmt','carouselRatio','carouselCount','carouselChapter','carouselTheme','carouselBrand'];
+const CACHE_CHK_IDS = ['kenburns','editorialSpread','letterbox235','safeZoneOverlay','bwMoment','loop90Min','carouselCrossSeam'];
 let isRestoringAppCache = false;
 
 function saveAppCache(){
@@ -2321,6 +2431,7 @@ function saveAppCache(){
       choices,
       seed: state.seed,
       chapterSeeds: state.chapterSeeds || {},
+      carouselSeed: state.carouselSeed || 101,
       musicSeed: state.musicSeed,
       chapterCursorOverride: state.chapterCursorOverride || {}
     };
@@ -2344,6 +2455,7 @@ function restoreAppCacheChoices(){
     }
     if (typeof data.seed === 'number' && isFinite(data.seed)) state.seed = data.seed;
     if (data.chapterSeeds && typeof data.chapterSeeds === 'object') state.chapterSeeds = data.chapterSeeds;
+    if (typeof data.carouselSeed === 'number' && isFinite(data.carouselSeed)) state.carouselSeed = data.carouselSeed;
     if (typeof data.musicSeed === 'number' && isFinite(data.musicSeed)) state.musicSeed = data.musicSeed;
     if (data.chapterCursorOverride && typeof data.chapterCursorOverride === 'object') state.chapterCursorOverride = data.chapterCursorOverride;
   } catch (e) {
@@ -2460,6 +2572,7 @@ const S = () => ({
   kb: $('kenburns') ? $('kenburns').checked : true,
   editorialSpread: $('editorialSpread') ? $('editorialSpread').checked : true,
   letterbox: $('letterbox235') ? $('letterbox235').checked : true,
+  safeZoneOverlay: $('safeZoneOverlay') ? $('safeZoneOverlay').checked : false,
   bwMoment: $('bwMoment') ? $('bwMoment').checked : false,
   loop90Min: $('loop90Min') ? $('loop90Min').checked : true,
   title: ($('title')?.value || '').trim(), subtitle: ($('subtitle')?.value || '').trim(), titleDur: +($('titleDur')?.value || 3.8),
@@ -2628,14 +2741,30 @@ function refreshUI(){
   $('shuffle').disabled = state.basePool.length < 2 || state.exporting;
   $('unshuffle').disabled = state.basePool.length < 2 || state.exporting;
   if ($('clearPhotosBtn')) $('clearPhotosBtn').disabled = !state.basePool.length || state.exporting;
+  const curDimKey = `${$('w')?.value || 1920}x${$('h')?.value || 1080}`;
+  document.querySelectorAll('[data-social-fmt]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.socialFmt === curDimKey);
+  });
   if (typeof renderStorylinePanel === 'function') renderStorylinePanel();
   applyCanvasSize();
   saveAppCache();
   if (!state.playing) render(state.t);
 }
-['transType','kenburns','bwMoment','fit','fade','musicStart','musicVol','sfxMode','sfxVol','pq','toneBright','gateFolderBoost','scurveStrength','orangeTealAmt','analogGrainAmt'].forEach(id => {
+['transType','kenburns','bwMoment','fit','fade','musicStart','musicVol','sfxMode','sfxVol','pq','toneBright','gateFolderBoost','scurveStrength','orangeTealAmt','analogGrainAmt','safeZoneOverlay','carouselRatio','carouselCount','carouselChapter','carouselTheme','carouselBrand','carouselCrossSeam'].forEach(id => {
   if ($(id)) $(id).addEventListener('input', refreshUI);
 });
+document.querySelectorAll('[data-social-fmt]').forEach(btn => btn.addEventListener('click', () => {
+  const fmtVal = btn.dataset.socialFmt;
+  const [fw, fh] = fmtVal.split('x');
+  if ($('preset')) $('preset').value = fmtVal;
+  if ($('w')) $('w').value = fw;
+  if ($('h')) $('h').value = fh;
+  if ($('letterbox235') && btn.dataset.lb != null) $('letterbox235').checked = btn.dataset.lb === '1';
+  if ($('safeZoneOverlay') && btn.dataset.sz != null) $('safeZoneOverlay').checked = btn.dataset.sz === '1';
+  if ($('exportDuration') && btn.dataset.edur) $('exportDuration').value = btn.dataset.edur;
+  if (state.basePool.length) buildCinematicTimeline70_25_5();
+  refreshUI();
+}));
 ['editorialSpread','letterbox235'].forEach(id => {
   if ($(id)) $(id).addEventListener('input', () => {
     if (state.basePool.length) buildCinematicTimeline70_25_5();
@@ -5487,6 +5616,34 @@ function render(t){
   const preload = (it) => { if(!it) return; if(it.isGrid && it.images) { it.images.forEach(sub => getBitmap(sub, s.w, s.h)); } else getBitmap(it, s.w, s.h); };
   if (i+1 < n) preload(state.images[i+1]);
   if (i+2 < n && !inTrans && local > slot.dur*0.4) preload(state.images[i+2]);
+  if (!state.exporting && s.safeZoneOverlay) drawSocialSafeZoneOverlay(ctx, W, H);
+}
+
+function drawSocialSafeZoneOverlay(c, W, H){
+  c.save();
+  c.setTransform(1,0,0,1,0,0);
+  c.filter = 'none';
+  const isVert = H > W;
+  const topH = Math.round(H * (isVert ? 0.12 : 0.08));
+  const botH = Math.round(H * (isVert ? 0.22 : 0.14));
+  const rightW = Math.round(W * (isVert ? 0.16 : 0.08));
+  const leftW = Math.round(W * 0.04);
+  c.fillStyle = 'rgba(220, 48, 48, 0.16)';
+  c.fillRect(0, 0, W, topH);
+  c.fillRect(0, H - botH, W, botH);
+  c.fillRect(W - rightW, topH, rightW, H - topH - botH);
+  c.strokeStyle = 'rgba(255, 224, 130, 0.85)';
+  c.lineWidth = Math.max(2, Math.round(Math.min(W, H) * 0.0025));
+  c.setLineDash([10, 6]);
+  c.strokeRect(leftW, topH, W - leftW - rightW, H - topH - botH);
+  c.setLineDash([]);
+  const fsz = Math.max(12, Math.round(Math.min(W, H) * 0.022));
+  c.font = `600 ${fsz}px -apple-system,BlinkMacSystemFont,sans-serif`;
+  c.fillStyle = 'rgba(255, 240, 195, 0.92)';
+  c.textAlign = 'left';
+  c.textBaseline = 'top';
+  c.fillText(isVert ? 'SAFE ZONE · Reels / TikTok / Shorts (Preview Only)' : 'SAFE ZONE · Social Overlay (Preview Only)', leftW + 10, topH + 8);
+  c.restore();
 }
 
 // ================= PROCEDURAL WEBAUDIO SFX ENGINE (FREE / EDITABLE / ZERO COPYRIGHT) =================
@@ -6237,7 +6394,8 @@ async function exportRecorder(customDurSec){
 $('exportBtn').onclick = async () => {
   stop(); state.exporting = true; state.cancel = false; refreshUI();
   const durVal = $('exportDuration') ? $('exportDuration').value : 'full';
-  const customDur = durVal === 'demo30' ? 30 : (durVal === 'demo180' ? 180 : null);
+  const durMap = { reel15: 15, reel30: 30, reel60: 60, x140: 140, demo30: 30, demo180: 180 };
+  const customDur = durMap[durVal] || null;
   const targetDur = customDur || totalDur();
   const pool = state.basePool, m = pool.length, W = cv.width, H = cv.height;
   try {
@@ -6266,6 +6424,477 @@ $('exportBtn').onclick = async () => {
   } finally {
     state.exporting = false; state.forceUntainted = false; state.cancel = false; state.t = 0; scrubAllCanvases(cv.width, cv.height); refreshUI();
   }
+};
+
+// ================= WEDDING LENS: CONTINUOUS SWIPE-LEFT CAROUSEL STUDIO =================
+function getCarouselConfig(overrides = {}){
+  const ratio = overrides.ratio || ($('carouselRatio')?.value) || '4:5';
+  const cardW = 1080;
+  const cardH = ratio === '9:16' ? 1920 : 1350;
+  const count = clamp(parseInt(overrides.count ?? $('carouselCount')?.value ?? 6, 10) || 6, 4, 10);
+  const chapter = overrides.chapter != null ? String(overrides.chapter) : ($('carouselChapter')?.value || 'all');
+  const theme = overrides.theme || ($('carouselTheme')?.value) || 'warmPaper';
+  const brand = (overrides.brand != null ? String(overrides.brand) : ($('carouselBrand')?.value || '@weddinglens')).trim() || '@weddinglens';
+  const crossSeam = overrides.crossSeam != null ? Boolean(overrides.crossSeam) : ($('carouselCrossSeam') ? $('carouselCrossSeam').checked : true);
+  const seed = (typeof overrides.seed === 'number' && isFinite(overrides.seed)) ? overrides.seed : (state.carouselSeed || 101);
+  return { ratio, cardW, cardH, count, chapter, theme, brand, crossSeam, seed };
+}
+
+function setCarouselStatus(msg){
+  if ($('carouselStatus')) $('carouselStatus').textContent = msg;
+  if ($('carouselModalStatus')) $('carouselModalStatus').textContent = msg;
+}
+
+function pickCarouselPhotos(cfg){
+  const pool = state.basePool.slice();
+  if (!pool.length) return [];
+  let filtered = cfg.chapter === 'all'
+    ? pool
+    : pool.filter(p => String(p.chapterIdx ?? 0) === cfg.chapter);
+  if (filtered.length < cfg.count) filtered = pool;
+  const rng = mulberry(cfg.seed * 7919 + 31);
+  const arr = filtered.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  const seen = new Set();
+  const unique = [];
+  for (const p of arr) {
+    const key = p.name ? p.name.toLowerCase() : String(p.id || unique.length);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(p);
+    if (unique.length >= cfg.count + 4) break;
+  }
+  return unique;
+}
+
+function drawFocalCoverBox(c, img, it, x, y, w, h, s, radius = 0, borderColor = null){
+  if (!img || !img.width || !img.height) return;
+  const grade = computeTouchUpFilter(it, s, { bw: Boolean(it && it.isMonochrome) });
+  c.save();
+  if (radius > 0) {
+    c.beginPath();
+    c.moveTo(x + radius, y);
+    c.lineTo(x + w - radius, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + radius);
+    c.lineTo(x + w, y + h - radius);
+    c.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    c.lineTo(x + radius, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - radius);
+    c.lineTo(x, y + radius);
+    c.quadraticCurveTo(x, y, x + radius, y);
+    c.closePath();
+    c.clip();
+  } else {
+    c.beginPath(); c.rect(x, y, w, h); c.clip();
+  }
+  const sc = Math.max(w / img.width, h / img.height);
+  const dw = img.width * sc, dh = img.height * sc;
+  const fx = (it && it.focalX != null) ? it.focalX : 0.5;
+  const fy = (it && it.focalY != null) ? it.focalY : 0.34;
+  const ox = clamp(w * 0.5 - dw * fx, w - dw, 0);
+  const oy = clamp(h * 0.38 - dh * fy, h - dh, 0);
+  c.filter = grade.filter;
+  c.imageSmoothingEnabled = true;
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(img, x + ox, y + oy, dw, dh);
+  c.filter = 'none';
+  applyTouchUpGradingPasses(c, x, y, w, h, img, it, s, grade, { bw: Boolean(it && it.isMonochrome), srcRect: [x + ox, y + oy, dw, dh] });
+  c.restore();
+  if (borderColor) {
+    c.save();
+    c.strokeStyle = borderColor;
+    c.lineWidth = Math.max(2, Math.round(w * 0.004));
+    c.strokeRect(x, y, w, h);
+    c.restore();
+  }
+}
+
+async function renderCarouselPanorama(targetCanvas, overrides = {}, previewScale = 1){
+  const cfg = getCarouselConfig(overrides);
+  const photos = pickCarouselPhotos(cfg);
+  if (!photos.length) throw new Error('Chưa có ảnh nào trong thư viện. Hãy nạp local_manifest.json hoặc chọn ảnh trước.');
+  const s = S();
+  const cw = Math.round(cfg.cardW * previewScale);
+  const ch = Math.round(cfg.cardH * previewScale);
+  const totalW = cw * cfg.count;
+  fit(targetCanvas, totalW, ch);
+  const c = targetCanvas.getContext('2d');
+  c.setTransform(1,0,0,1,0,0);
+  c.imageSmoothingEnabled = true;
+  c.imageSmoothingQuality = 'high';
+
+  const bitmaps = [];
+  for (let i = 0; i < photos.length; i++) {
+    const it = photos[i];
+    if (previewScale >= 0.8) await makeBlob(it, cfg.cardW, cfg.cardH);
+    const bmp = getBitmap(it, cw, ch) || it.tiny;
+    bitmaps.push({ it, bmp });
+  }
+
+  const isDark = cfg.theme !== 'warmPaper';
+  const bgColor = cfg.theme === 'warmPaper' ? '#f5efe6' : '#0f0d0b';
+  const inkColor = isDark ? '#faf6ef' : '#26211c';
+  const mutedColor = isDark ? 'rgba(244,234,220,0.72)' : 'rgba(62,52,44,0.72)';
+  const accentColor = isDark ? 'rgba(232,197,138,0.78)' : 'rgba(138,59,59,0.55)';
+  const frameBorder = isDark ? 'rgba(255,248,238,0.38)' : 'rgba(255,255,255,0.92)';
+
+  c.fillStyle = bgColor;
+  c.fillRect(0, 0, totalW, ch);
+
+  if (cfg.theme === 'opticalBlur') {
+    for (let k = 0; k < cfg.count; k++) {
+      const pair = bitmaps[k % bitmaps.length];
+      if (pair && pair.bmp) {
+        c.save();
+        c.beginPath(); c.rect(k * cw, 0, cw, ch); c.clip();
+        c.drawImage(blurredBg(pair.it, cw, ch, pair.bmp), k * cw, 0, cw, ch);
+        c.restore();
+      }
+    }
+    // Soft seamless gradient across seams
+    c.fillStyle = 'rgba(14,11,9,0.28)';
+    c.fillRect(0, 0, totalW, ch);
+  }
+
+  // Continuous unbroken editorial horizon ribbon across all slides
+  const ribbonY = Math.round(ch * 0.915);
+  c.save();
+  c.strokeStyle = accentColor;
+  c.lineWidth = Math.max(1.5, Math.round(ch * 0.0018));
+  c.beginPath();
+  c.moveTo(Math.round(cw * 0.08), ribbonY);
+  c.lineTo(totalW - Math.round(cw * 0.08), ribbonY);
+  c.stroke();
+  c.restore();
+
+  const pad = Math.round(cw * 0.075);
+  const titleText = cfg.chapter !== 'all' && CHAPTER_TITLES[+cfg.chapter]
+    ? CHAPTER_TITLES[+cfg.chapter].title
+    : (s.title || 'Wedding Lens Story');
+  const subText = (cfg.chapter !== 'all' && CHAPTER_TITLES[+cfg.chapter] && CHAPTER_TITLES[+cfg.chapter].subtitle)
+    ? CHAPTER_TITLES[+cfg.chapter].subtitle
+    : (s.subtitle || 'Continuous Editorial Story');
+
+  // Slide 1: Cover Card
+  {
+    const p0 = bitmaps[0];
+    const heroH = Math.round(ch * 0.62);
+    const heroY = Math.round(ch * 0.08);
+    drawFocalCoverBox(c, p0.bmp, p0.it, pad, heroY, cw - pad * 2, heroH, s, Math.round(cw * 0.012), frameBorder);
+    c.save();
+    c.fillStyle = inkColor;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    let tSize = Math.round(cw * 0.095);
+    c.font = `${tSize}px "Pinyon Script",Georgia,serif`;
+    const mw = cw * 0.84;
+    const tw = c.measureText(titleText).width;
+    if (tw > mw) tSize = Math.round(tSize * (mw / tw));
+    c.font = `${tSize}px "Pinyon Script",Georgia,serif`;
+    c.fillText(titleText, cw * 0.5, heroY + heroH + Math.round(ch * 0.085));
+    c.fillStyle = mutedColor;
+    c.font = `500 ${Math.round(cw * 0.028)}px Georgia,serif`;
+    c.fillText(subText.toUpperCase(), cw * 0.5, heroY + heroH + Math.round(ch * 0.145));
+    c.fillStyle = accentColor;
+    c.font = `600 ${Math.round(cw * 0.024)}px -apple-system,BlinkMacSystemFont,sans-serif`;
+    c.textAlign = 'right';
+    c.fillText('SWIPE LEFT →', cw - pad, ribbonY - Math.round(ch * 0.024));
+    c.restore();
+  }
+
+  // Intermediate Slides (2 .. count-1) with Seamless Cross-Seam Bridges
+  let photoCursor = 1;
+  for (let k = 1; k < cfg.count - 1; k++) {
+    const sx = k * cw;
+    const primary = bitmaps[photoCursor % bitmaps.length];
+    photoCursor++;
+    const secondary = bitmaps[photoCursor % bitmaps.length];
+
+    if (cfg.crossSeam && k % 2 === 1) {
+      // Cross-seam panoramic bridge: starts at 32% of slide k and flows cleanly onto 58% of slide k+1!
+      const bridgeX = sx + Math.round(cw * 0.18);
+      const bridgeW = Math.round(cw * 1.18);
+      const bridgeH = Math.round(ch * 0.54);
+      const bridgeY = Math.round(ch * (k % 4 === 1 ? 0.14 : 0.24));
+      drawFocalCoverBox(c, primary.bmp, primary.it, bridgeX, bridgeY, bridgeW, bridgeH, s, Math.round(cw * 0.01), frameBorder);
+
+      // Accent inset on slide k bottom-left for editorial depth
+      const insetW = Math.round(cw * 0.44);
+      const insetH = Math.round(ch * 0.24);
+      const insetX = sx + pad;
+      const insetY = bridgeY + bridgeH - Math.round(insetH * 0.35);
+      drawFocalCoverBox(c, secondary.bmp, secondary.it, insetX, Math.min(insetY, ribbonY - insetH - Math.round(ch * 0.04)), insetW, insetH, s, Math.round(cw * 0.008), frameBorder);
+      photoCursor++;
+    } else {
+      // Clean editorial stacked or right-offset card leaving breathing room for incoming bridge
+      const cardX = sx + (cfg.crossSeam ? Math.round(cw * 0.42) : pad);
+      const cardW2 = cfg.crossSeam ? Math.round(cw * 0.50) : (cw - pad * 2);
+      const topH = Math.round(ch * 0.44);
+      const topY = Math.round(ch * 0.10);
+      drawFocalCoverBox(c, primary.bmp, primary.it, cardX, topY, cardW2, topH, s, Math.round(cw * 0.01), frameBorder);
+      const botY = topY + topH + Math.round(ch * 0.035);
+      const botH = Math.round(ch * 0.28);
+      const botX = sx + pad;
+      const botW = cw - pad * 2;
+      drawFocalCoverBox(c, secondary.bmp, secondary.it, botX, botY, botW, botH, s, Math.round(cw * 0.01), frameBorder);
+      photoCursor++;
+    }
+  }
+
+  // Final Slide (count): Closing Finale Card + Account Handle
+  {
+    const fx = (cfg.count - 1) * cw;
+    const lastP = bitmaps[photoCursor % bitmaps.length];
+    const cardX = fx + (cfg.crossSeam && (cfg.count - 2) % 2 === 1 ? Math.round(cw * 0.40) : pad);
+    const cardW3 = cfg.crossSeam && (cfg.count - 2) % 2 === 1 ? Math.round(cw * 0.52) : (cw - pad * 2);
+    const cardH3 = Math.round(ch * 0.56);
+    const cardY3 = Math.round(ch * 0.12);
+    drawFocalCoverBox(c, lastP.bmp, lastP.it, cardX, cardY3, cardW3, cardH3, s, Math.round(cw * 0.012), frameBorder);
+    c.save();
+    c.fillStyle = inkColor;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = `${Math.round(cw * 0.072)}px "Pinyon Script",Georgia,serif`;
+    c.fillText('Forever & Always', fx + cw * 0.5, cardY3 + cardH3 + Math.round(ch * 0.085));
+    c.fillStyle = mutedColor;
+    c.font = `600 ${Math.round(cw * 0.026)}px -apple-system,BlinkMacSystemFont,sans-serif`;
+    c.fillText(`${cfg.brand} · Save & Share`, fx + cw * 0.5, cardY3 + cardH3 + Math.round(ch * 0.14));
+    c.restore();
+  }
+
+  // Consistent slide pagination footer + handle across all slides
+  c.save();
+  c.font = `500 ${Math.round(cw * 0.021)}px -apple-system,BlinkMacSystemFont,sans-serif`;
+  c.fillStyle = mutedColor;
+  c.textBaseline = 'top';
+  for (let k = 0; k < cfg.count; k++) {
+    const sx = k * cw;
+    c.textAlign = 'left';
+    c.fillText(cfg.brand, sx + pad, ribbonY + Math.round(ch * 0.018));
+    c.textAlign = 'right';
+    c.fillText(`${String(k + 1).padStart(2, '0')} / ${String(cfg.count).padStart(2, '0')}`, sx + cw - pad, ribbonY + Math.round(ch * 0.018));
+  }
+  c.restore();
+
+  return { cfg, photos, totalW, cardW: cw, cardH: ch };
+}
+
+function updateCarouselSeamGuides(count){
+  const seams = $('carouselSeams');
+  if (!seams) return;
+  const show = $('carouselShowSeams') ? $('carouselShowSeams').checked : true;
+  seams.style.display = show ? 'flex' : 'none';
+  seams.innerHTML = Array.from({ length: count }, (_, idx) =>
+    `<div class="carousel-seam-cell"><span class="carousel-seam-tag">Slide ${idx + 1}</span></div>`
+  ).join('');
+}
+
+async function refreshCarouselModal(){
+  const modal = $('carouselModal');
+  const cvP = $('carouselPreviewCv');
+  if (!modal || !cvP) return;
+  setCarouselStatus('Đang dựng bản xem trước Continuous Swipe-Left...');
+  try {
+    const info = await renderCarouselPanorama(cvP, {}, 0.45);
+    updateCarouselSeamGuides(info.cfg.count);
+    if ($('carouselModalMeta')) {
+      $('carouselModalMeta').textContent = `${info.cfg.count} tấm liền mạch · Tỉ lệ ${info.cfg.ratio} (${info.cfg.cardW}×${info.cfg.cardH}/tấm · Tổng ${info.cfg.count * info.cfg.cardW}×${info.cfg.cardH}px) · ${info.cfg.brand}`;
+    }
+    setCarouselStatus(`Đã dựng xong ${info.cfg.count} tấm lướt trái liên tục (${info.cfg.ratio}).`);
+  } catch (err) {
+    setCarouselStatus(`Không thể dựng Carousel: ${err.message}`);
+  }
+}
+
+async function sliceCarouselToDataUrls(overrides = {}){
+  const cfg = getCarouselConfig(overrides);
+  const fullCv = document.createElement('canvas');
+  await renderCarouselPanorama(fullCv, cfg, 1.0);
+  const sliceCv = document.createElement('canvas');
+  sliceCv.width = cfg.cardW;
+  sliceCv.height = cfg.cardH;
+  const sctx = sliceCv.getContext('2d');
+  const slides = [];
+  for (let k = 0; k < cfg.count; k++) {
+    sctx.clearRect(0, 0, cfg.cardW, cfg.cardH);
+    sctx.drawImage(fullCv, k * cfg.cardW, 0, cfg.cardW, cfg.cardH, 0, 0, cfg.cardW, cfg.cardH);
+    const dataUrl = sliceCv.toDataURL('image/jpeg', 0.94);
+    slides.push({
+      index: k + 1,
+      fileName: `slide_${String(k + 1).padStart(2, '0')}_${cfg.ratio.replace(':', 'x')}.jpg`,
+      dataUrl
+    });
+  }
+  return { cfg, slides };
+}
+
+async function exportCarouselCards(){
+  if (!state.basePool.length) { setCarouselStatus('Chưa có ảnh nào để xuất.'); return; }
+  setCarouselStatus('Đang render độ phân giải gốc (1080px/tấm) và cắt bộ ảnh lướt trái...');
+  try {
+    const { cfg, slides } = await sliceCarouselToDataUrls();
+    const meta = {
+      account: cfg.brand,
+      ratio: cfg.ratio,
+      cardDimensions: `${cfg.cardW}x${cfg.cardH}`,
+      slideCount: cfg.count,
+      theme: cfg.theme,
+      crossSeam: cfg.crossSeam,
+      seed: cfg.seed,
+      generatedAt: new Date().toISOString(),
+      files: slides.map(sl => sl.fileName)
+    };
+    if (window.showDirectoryPicker) {
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        for (const sl of slides) {
+          const fh = await dirHandle.getFileHandle(sl.fileName, { create: true });
+          const wr = await fh.createWritable();
+          const blob = await (await fetch(sl.dataUrl)).blob();
+          await wr.write(blob);
+          await wr.close();
+        }
+        const mfh = await dirHandle.getFileHandle('carousel_meta.json', { create: true });
+        const mwr = await mfh.createWritable();
+        await mwr.write(JSON.stringify(meta, null, 2));
+        await mwr.close();
+        setCarouselStatus(`Hoàn tất! Đã lưu ${slides.length} tấm JPG (${cfg.cardW}×${cfg.cardH}) + carousel_meta.json vào thư mục đã chọn.`);
+        return;
+      } catch (dirErr) {
+        if (dirErr && dirErr.name === 'AbortError') { setCarouselStatus('Đã huỷ lưu bộ ảnh Carousel.'); return; }
+      }
+    }
+    for (const sl of slides) {
+      const a = document.createElement('a');
+      a.href = sl.dataUrl;
+      a.download = sl.fileName;
+      a.click();
+      await new Promise(r => setTimeout(r, 180));
+    }
+    setCarouselStatus(`Đã tải về ${slides.length} tấm ảnh Swipe-Left (${cfg.cardW}×${cfg.cardH}).`);
+  } catch (err) {
+    setCarouselStatus(`Lỗi xuất bộ ảnh Carousel: ${err.message}`);
+  }
+}
+
+async function exportCarouselSwipeVideo(){
+  if (!state.basePool.length) { setCarouselStatus('Chưa có ảnh nào để xuất video.'); return; }
+  if (!hasWebCodecs) { setCarouselStatus('Cần trình duyệt Chrome/Edge hỗ trợ WebCodecs để xuất MP4.'); return; }
+  const cfg = getCarouselConfig();
+  const W = cfg.cardW, H = cfg.cardH;
+  const durSec = Math.max(8, cfg.count * 2.5);
+  const N = Math.round(durSec * FPS);
+  setCarouselStatus(`Đang dựng panorama ${cfg.count * W}×${H}px cho Video Lướt Trái (${durSec.toFixed(1)}s)...`);
+  const panoCv = document.createElement('canvas');
+  await renderCarouselPanorama(panoCv, cfg, 1.0);
+  const maxPanX = Math.max(0, panoCv.width - W);
+
+  const bitrate = 10e6;
+  const vcfg = await pickVideoConfig(W, H, bitrate);
+  if (!vcfg) throw new Error(`Không hỗ trợ mã hoá H.264 cho ${W}×${H}.`);
+  const sCur = S();
+  const hasMusic = (state.playlist.length > 0 || !!state.music) && sCur.sfxMode !== 'sfxOnly';
+  const hasAudio = hasMusic || (sCur.sfxMode !== 'off' && sCur.sfxVol > 0.001);
+  const acfg = hasAudio ? await pickAudioConfig() : null;
+
+  const { Muxer, FileSystemWritableFileStreamTarget, ArrayBufferTarget } = Mp4Muxer;
+  const defaultName = `wedding-lens-swipe-${cfg.ratio.replace(':', 'x')}-${W}x${H}.mp4`;
+  let target, fileHandle = null, writableStream = null;
+  if (window.showSaveFilePicker) {
+    try {
+      fileHandle = await window.showSaveFilePicker({
+        suggestedName: defaultName,
+        types: [{ description: 'MP4 Video', accept: { 'video/mp4': ['.mp4'] } }]
+      });
+      writableStream = await fileHandle.createWritable();
+      target = new FileSystemWritableFileStreamTarget(writableStream, { chunkSize: 16 * 1024 * 1024 });
+    } catch (err) {
+      if (err && err.name === 'AbortError') { setCarouselStatus('Đã huỷ xuất Video Lướt Trái.'); return; }
+      target = new ArrayBufferTarget();
+    }
+  } else {
+    target = new ArrayBufferTarget();
+  }
+
+  const muxer = new Muxer({
+    target,
+    video: { codec: 'avc', width: W, height: H },
+    audio: acfg ? { codec: acfg.codec === 'opus' ? 'opus' : 'aac', numberOfChannels: 2, sampleRate: 48000 } : undefined,
+    fastStart: writableStream ? 'fragmented' : 'in-memory',
+    firstTimestampBehavior: 'offset'
+  });
+  let encErr = null;
+  const venc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { encErr = e; } });
+  venc.configure(vcfg);
+
+  if (acfg) {
+    setCarouselStatus('Đang mã hoá âm thanh cho Video Lướt Trái...');
+    await encodePlaylistAudio(muxer, acfg, durSec);
+  }
+
+  const frameCv = document.createElement('canvas');
+  frameCv.width = W; frameCv.height = H;
+  const fctx = frameCv.getContext('2d');
+  fctx.imageSmoothingEnabled = true; fctx.imageSmoothingQuality = 'high';
+
+  for (let f = 0; f < N; f++) {
+    if (encErr) throw encErr;
+    const p = smoothstep(f / Math.max(1, N - 1));
+    const panX = maxPanX * p;
+    fctx.clearRect(0, 0, W, H);
+    fctx.drawImage(panoCv, panX, 0, W, H, 0, 0, W, H);
+    const vf = new VideoFrame(frameCv, { timestamp: Math.round(f / FPS * 1e6), duration: Math.round(1e6 / FPS) });
+    venc.encode(vf, { keyFrame: f % (FPS * 2) === 0 });
+    vf.close();
+    while (venc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 4));
+    if (f % 15 === 0) {
+      setCarouselStatus(`Đang xuất Video Lướt Trái MP4: ${Math.round((f / N) * 100)}% (${f}/${N} khung hình)...`);
+      await yieldUI();
+    }
+  }
+  await venc.flush(); venc.close();
+  muxer.finalize();
+  if (writableStream) {
+    if (target && typeof target._waitForWrites === 'function') await target._waitForWrites();
+    await writableStream.close();
+    setCarouselStatus(`Hoàn tất! Đã ghi Video Lướt Trái MP4 (${W}×${H}, ${durSec.toFixed(1)}s): ${fileHandle?.name || defaultName}`);
+  } else {
+    const blob = new Blob([target.buffer], { type: 'video/mp4' });
+    downloadBlob(blob, 'mp4', defaultName);
+    setCarouselStatus(`Hoàn tất! Đã tải Video Lướt Trái MP4 (${W}×${H}, ${fmtMB(blob.size)}): ${defaultName}`);
+  }
+}
+
+if ($('openCarouselBtn')) $('openCarouselBtn').onclick = () => {
+  if ($('carouselModal')) { $('carouselModal').classList.add('open'); $('carouselModal').setAttribute('aria-hidden', 'false'); }
+  refreshCarouselModal();
+};
+if ($('closeCarouselModalBtn')) $('closeCarouselModalBtn').onclick = () => {
+  if ($('carouselModal')) { $('carouselModal').classList.remove('open'); $('carouselModal').setAttribute('aria-hidden', 'true'); }
+};
+if ($('carouselShowSeams')) $('carouselShowSeams').onchange = () => updateCarouselSeamGuides(getCarouselConfig().count);
+['shuffleCarouselBtn', 'modalShuffleCarouselBtn'].forEach(id => {
+  if ($(id)) $(id).onclick = () => {
+    state.carouselSeed = Math.floor(Math.random() * 1e6);
+    saveAppCache();
+    if ($('carouselModal') && $('carouselModal').classList.contains('open')) refreshCarouselModal();
+    else setCarouselStatus(`Đã đổi seed Carousel (#${state.carouselSeed}). Bấm "Mở Swipe Studio" để xem.`);
+  };
+});
+['exportCarouselImgsBtn', 'modalExportCarouselImgsBtn'].forEach(id => {
+  if ($(id)) $(id).onclick = () => exportCarouselCards();
+});
+['exportCarouselMp4Btn', 'modalExportCarouselMp4Btn'].forEach(id => {
+  if ($(id)) $(id).onclick = () => exportCarouselSwipeVideo().catch(err => setCarouselStatus(`Lỗi: ${err.message}`));
+});
+
+window.weddingLensCarousel = {
+  getConfig: getCarouselConfig,
+  renderPanorama: renderCarouselPanorama,
+  sliceToDataUrls: sliceCarouselToDataUrls
 };
 
 restoreAppCacheChoices();

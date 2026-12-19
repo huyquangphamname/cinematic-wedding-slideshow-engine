@@ -1,0 +1,15 @@
+{
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "dependencies": {},
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/script.external_request",
+    "https://www.googleapis.com/auth/script.scriptapp",
+    "https://www.googleapis.com/auth/script.send_mail"
+  ],
+  "urlFetchWhitelist": [
+    "https://graph.facebook.com/",
+    "https://raw.githubusercontent.com/<YOUR_GITHUB_USER>/<YOUR_PUBLIC_MEDIA_REPO>/"
+  ]
+}

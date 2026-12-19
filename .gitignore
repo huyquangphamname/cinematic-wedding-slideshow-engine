@@ -35,6 +35,11 @@ Album/
 local_manifest.json
 local_manifest.js
 
+# Local secrets & credentials (NEVER commit)
+.env
+.env.social
+*.env.local
+
 # OS & Python artifacts
 .DS_Store
 __pycache__/
